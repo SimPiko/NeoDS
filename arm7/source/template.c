@@ -66,7 +66,7 @@ int main(int argc, char *argv[])
     // frequently.
     //initClockIRQTimer(3);
 
-    irqEnable(IRQ_VBLANK);
+    irqEnable(IRQ_VBLANK | IRQ_IPC_SYNC | IRQ_TIMER3 | IRQ_VCOUNT);
     REG_IME = 1;
 
     neoIPCWaitCommand(NEOARM7_RESET);
