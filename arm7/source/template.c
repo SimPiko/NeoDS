@@ -64,12 +64,16 @@ int main(int argc, char *argv[])
     // regularly. The interrupt simply adds one second every time, it doesn't
     // read the date. Reading the RTC is very slow, so it's a bad idea to do it
     // frequently.
-    initClockIRQTimer(3);
+    //initClockIRQTimer(3);
 
     irqEnable(IRQ_VBLANK);
     REG_IME = 1;
 
     neoIPCWaitCommand(NEOARM7_RESET);
+    
+    neoSystem7Init();
+    neoIPCAckCommand();
+    neoSystem7Execute();
 
     while (!exit_loop)
     {
@@ -81,10 +85,6 @@ int main(int argc, char *argv[])
 
         swiWaitForVBlank();
     }
-
-    //neoSystem7Init();
-    //neoIPCAckCommand();
-    //neoSystem7Execute();
 
     return 0;
 }
