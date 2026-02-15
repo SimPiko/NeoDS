@@ -237,6 +237,7 @@ void guiSystemProcess()
 			touchArgs.xPos = touchX;
 			touchArgs.yPos = touchY;
 			guiObjSendEvent(pTouchDownObj, GUIEVENT_TOUCHUP, &touchArgs);
+			guiObjSendEvent(pTouchDownObj, GUIEVENT_TAP, &touchArgs);
 		}
 		if(pTouchObj != NULL && pTouchObj == pTouchDownObj) {
 			GUIEVENT_ARGTYPE(GUIEVENT_TAP) tapArgs;
