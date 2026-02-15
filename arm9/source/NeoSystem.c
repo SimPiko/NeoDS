@@ -218,6 +218,10 @@ bool neoSystemInit()
 		struct dirent *pent = readdir(dir);
 		if (!pent)
 			break;
+			
+		if(pent->d_type == DT_DIR) {
+			continue;
+		}
 
 		const char* szExt = strchr(pent->d_name, '.');
 		if(strcasecmp(".NEO", szExt)) {
