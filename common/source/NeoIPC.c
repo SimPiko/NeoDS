@@ -1,5 +1,6 @@
 #include <nds/ipc.h>
 #include <nds/interrupts.h>
+#include <nds/fifocommon.h>
 #include "NeoIPC.h"
 
 #ifdef ARM9
@@ -28,22 +29,25 @@ static u32 g_ipcState = IPCSTATE_IDLE;
 
 static void neoIPCDelay()
 {
-	swiIntrWait(0, IRQ_IPC_SYNC);
+	//swiIntrWait(0, IRQ_IPC_SYNC);
+	fifoWaitValue32(FIFO_USER_01);
 }
 
 void neoIPCInit()
 {
-	REG_IPC_FIFO_CR = IPC_FIFO_ENABLE | IPC_FIFO_SEND_CLEAR | IPC_FIFO_RECV_IRQ;
-	REG_IPC_SYNC |= IPC_SYNC_IRQ_ENABLE;
+	REG_IPC_FIFO_CR = IPC_FIFO_ENABLE | IPC_FIFO_SEND_CLEAR | IPC_FIFO_RECV_IRQ | IPC_FIFO_SEND_IRQ;
+	//REG_IPC_SYNC |= IPC_SYNC_IRQ_ENABLE;
 }
 
 u32 neoIPCSendCommandAsync(TNeoIPCCommand command)
 {
 	//wait for room in command fifo
 	while(REG_IPC_FIFO_CR & IPC_FIFO_SEND_FULL) continue;
+	//while(fifoCheckValue32(FIFO_USER_01)) continue;  //for some reason, this is slower than checking registers directly?
 
-	REG_IPC_FIFO_TX = NEOIPC_PACK_COMMAND(command, 0);
-	IPC_SendSync(command);
+	//REG_IPC_FIFO_TX = NEOIPC_PACK_COMMAND(command, 0);
+	//IPC_SendSync(command);
+	fifoSendValue32(FIFO_USER_01, command);
 	
 #ifdef ARM9
 	NEOIPC->arm9FifoSent++;
@@ -91,6 +95,7 @@ void neoIPCWaitCommandDone(u32 message)
 		//systemWriteLine(" -> tick");
 #endif
 	}
+	fifoGetValue32(FIFO_USER_01); //clear ACK (0) off the FIFO stack, otherwise emu hangs
 #ifdef ARM9
 	//systemWriteLine(" -> Done!");
 #endif
@@ -101,9 +106,14 @@ u32 neoIPCRecvCommand()
 	ASSERT(g_ipcState == IPCSTATE_IDLE);
 
 	u32 command = 0;
-	if(!(REG_IPC_FIFO_CR & IPC_FIFO_RECV_EMPTY)) {
+	/*if(!(REG_IPC_FIFO_CR & IPC_FIFO_RECV_EMPTY)) {
 		//grab command off fifo if we have one
 		command = REG_IPC_FIFO_RX;
+		g_ipcState = IPCSTATE_RECVD;
+	}*/
+	if(fifoCheckValue32(FIFO_USER_01)) {
+		//grab command off fifo if we have one
+		command = fifoGetValue32(FIFO_USER_01);
 		g_ipcState = IPCSTATE_RECVD;
 	}
 
@@ -148,6 +158,7 @@ void neoIPCAckCommand()
 #else
 	NEOIPC->arm7FifoProcessed++;
 #endif
-	IPC_SendSync(0);
+	//IPC_SendSync(0);
+	fifoSendValue32(FIFO_USER_01, 0);
 	g_ipcState = IPCSTATE_IDLE;
 }

@@ -82,9 +82,9 @@ int main(int argc, char *argv[])
         swiWaitForVBlank();
     }
 
-    neoSystem7Init();
-	neoIPCAckCommand();
-	neoSystem7Execute();
+    //neoSystem7Init();
+    //neoIPCAckCommand();
+    //neoSystem7Execute();
 
     return 0;
 }
